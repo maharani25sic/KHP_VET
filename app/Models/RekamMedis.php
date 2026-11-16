@@ -8,4 +8,9 @@ class RekamMedis extends Model
     protected $table      = 'rekam_medis';
     protected $primaryKey = 'rekam_id';
     protected $guarded    = [];
+
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class, 'booking_id', 'booking_id');
+    }
 }
