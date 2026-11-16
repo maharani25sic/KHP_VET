@@ -1,30 +1,44 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+namespace Database\Seeders;
 
-return new class extends Migration
-{
-    /**
-     * Run the migrations.
-     */
-   public function up(): void
-{
-    Schema::create('dokter', function (Blueprint $table) {
-        $table->increments('dokter_id');
-        $table->string('nama_dokter', 100);
-        $table->string('spesialis', 100);
-        $table->enum('status_dokter', ['Ada', 'Tidak Ada'])->default('Ada');
-        $table->timestamps();
-    });
-}
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use App\Models\UserKhp;
+use App\Models\Dokter;
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
     {
-        Schema::dropIfExists('dokter');
+        // 1. Akun Admin & User Default
+        UserKhp::create([
+            'username'     => 'admin',
+            'password'     => Hash::make('admin123'),
+            'nama_lengkap' => 'Administrator KHP Vet',
+            'no_hp'        => '081234567890',
+            'level'        => 'admin',
+        ]);
+
+        UserKhp::create([
+            'username'     => 'maharani',
+            'password'     => Hash::make('user123'),
+            'nama_lengkap' => 'Maharani Putri',
+            'no_hp'        => '081298765432',
+            'level'        => 'user',
+        ]);
+
+        // 2. Data Dokter Dummy (sesuai kolom migration dokter)
+        Dokter::create([
+            'nama_dokter'   => 'drh. Andi Pratama',
+            'spesialis'     => 'Bedah & Penyakit Dalam Hewan Kecil',
+            'status_dokter' => 'Ada',
+        ]);
+
+        Dokter::create([
+            'nama_dokter'   => 'drh. Sinta Dewi',
+            'spesialis'     => 'Vaksinasi & Grooming Medis',
+            'status_dokter' => 'Ada',
+        ]);
     }
-};
+}
