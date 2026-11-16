@@ -45,7 +45,7 @@
                 {{-- Kolom Kiri --}}
                 <div class="col-lg-6">
                     <span class="badge rounded-pill px-3 py-2 mb-3" style="background-color: rgba(0, 180, 216, 0.25); border: 1px solid #38e4ff; color: #aef6ff;">
-                        🐾 KHP VET CLINIC
+                        KHP VET CLINIC
                     </span>
                     <h1 class="display-4 mb-3" style="font-weight: 800; line-height: 1.2;">
                         TRUSTED CARE <br>
@@ -57,7 +57,7 @@
 
                     <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
                         <a href="/login" class="btn btn-book btn-lg rounded-pill px-4 py-2 fw-bold shadow">
-                            Book Now 🐾
+                            Book Now
                         </a>
                         <div class="d-flex align-items-center bg-white text-dark rounded-pill px-3 py-2 shadow-sm">
                             <span class="badge rounded-pill me-2 py-2 px-3" style="background-color: #00b4d8;">24/7</span>
@@ -162,7 +162,7 @@
     {{-- Footer --}}
     <footer class="text-white text-center py-4" style="background-color: #054d66;">
         <div class="container">
-            <p class="mb-1 fw-bold">🐾 KHP VET CLINIC</p>
+            <p class="mb-1 fw-bold">KHP VET CLINIC</p>
             <small class="text-white-50">&copy; 2026 KHP VET. Trusted Care For Your Pet.</small>
         </div>
     </footer>
