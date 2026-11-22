@@ -38,11 +38,11 @@
             @csrf
             <div class="mb-2">
                 <label class="form-label small fw-semibold" style="color: #131f2e;">Nama Lengkap</label>
-                <input type="text" name="nama" value="{{ old('nama') }}" class="form-control rounded-3" placeholder="Masukkan nama Anda" required>
+                <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap') }}" class="form-control rounded-3" placeholder="Masukkan nama lengkap Anda" required>
             </div>
             <div class="mb-2">
-                <label class="form-label small fw-semibold" style="color: #131f2e;">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" class="form-control rounded-3" placeholder="contoh@email.com" required>
+                <label class="form-label small fw-semibold" style="color: #131f2e;">Username</label>
+                <input type="text" name="username" value="{{ old('username') }}" class="form-control rounded-3" placeholder="Buat username unik" required>
             </div>
             <div class="mb-2">
                 <label class="form-label small fw-semibold" style="color: #131f2e;">No. WhatsApp / HP</label>

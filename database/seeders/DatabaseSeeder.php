@@ -2,24 +2,43 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use App\Models\UserKhp;
+use App\Models\Dokter;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // 1. Akun Admin & User Default
+        UserKhp::create([
+            'username'     => 'admin',
+            'password'     => Hash::make('admin123'),
+            'nama_lengkap' => 'Administrator KHP Vet',
+            'no_hp'        => '081234567890',
+            'level'        => 'admin',
+        ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        UserKhp::create([
+            'username'     => 'maharani',
+            'password'     => Hash::make('user123'),
+            'nama_lengkap' => 'Maharani Putri',
+            'no_hp'        => '081298765432',
+            'level'        => 'user',
+        ]);
+
+        // 2. Data Dokter Dummy (sesuai kolom migration dokter)
+        Dokter::create([
+            'nama_dokter'   => 'drh. Andi Pratama',
+            'spesialis'     => 'Bedah & Penyakit Dalam Hewan Kecil',
+            'status_dokter' => 'Ada',
+        ]);
+
+        Dokter::create([
+            'nama_dokter'   => 'drh. Sinta Dewi',
+            'spesialis'     => 'Vaksinasi & Grooming Medis',
+            'status_dokter' => 'Ada',
         ]);
     }
 }

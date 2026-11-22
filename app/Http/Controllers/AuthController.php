@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Models\UserKhp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -17,7 +17,7 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
+            'username' => 'required',
             'password' => 'required',
         ]);
 
@@ -28,12 +28,12 @@ class AuthController extends Controller
                 return redirect()->intended('/admin/dashboard');
             }
 
-            return redirect()->intended('/user/booking');
+            return redirect()->intended('/user/dashboard');
         }
 
         return back()->withErrors([
-            'email' => 'Email atau password yang Anda masukkan salah.',
-        ])->onlyInput('email');
+            'username' => 'Username atau password yang Anda masukkan salah.',
+        ])->onlyInput('username');
     }
 
     public function showRegister()
@@ -44,23 +44,23 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'nama' => 'required|string|max:255',
-            'email' => 'required|email|unique:user,email',
-            'no_hp' => 'required|string|max:20',
-            'password' => 'required|min:6|confirmed',
+            'nama_lengkap' => 'required|string|max:100',
+            'username'     => 'required|string|max:50|unique:user,username',
+            'no_hp'        => 'required|string|max:15',
+            'password'     => 'required|min:6|confirmed',
         ]);
 
-        $user = User::create([
-            'nama' => $request->nama,
-            'email' => $request->email,
-            'no_hp' => $request->no_hp,
-            'password' => Hash::make($request->password),
-            'level' => 'user',
+        $user = UserKhp::create([
+            'nama_lengkap' => $request->nama_lengkap,
+            'username'     => $request->username,
+            'no_hp'        => $request->no_hp,
+            'password'     => Hash::make($request->password),
+            'level'        => 'user',
         ]);
 
         Auth::login($user);
 
-        return redirect('/user/booking');
+        return redirect('/user/dashboard');
     }
 
     public function logout(Request $request)

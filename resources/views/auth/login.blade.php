@@ -33,8 +33,8 @@
         <form action="/login" method="POST">
             @csrf
             <div class="mb-3">
-                <label class="form-label small fw-semibold" style="color: #131f2e;">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" class="form-control rounded-3" placeholder="contoh@email.com" required>
+                <label class="form-label small fw-semibold" style="color: #131f2e;">Username</label>
+                <input type="text" name="username" value="{{ old('username') }}" class="form-control rounded-3" placeholder="Masukkan username Anda" required autofocus>
             </div>
             <div class="mb-4">
                 <label class="form-label small fw-semibold" style="color: #131f2e;">Password</label>
