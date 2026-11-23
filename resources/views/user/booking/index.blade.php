@@ -19,8 +19,7 @@
 @endif
 
 @php
-    // Ambil booking terbaru untuk ditampilkan langsung sebagai Struk Antrean Digital
-    $strukBooking = $bookings->first();
+    $latestBooking = $bookings->first();
 @endphp
 
 <div class="row g-4 align-items-start">
@@ -97,49 +96,8 @@
         </div>
     </div>
 
-    {{-- KANAN: Struk Antrean Digital & Daftar Booking Saya --}}
-    <div class="col-lg-7 d-flex flex-column gap-4">
-
-        {{-- KARTU STRUK ANTREAN DIGITAL (Sesuai Mockup) --}}
-        @if($strukBooking)
-            @php
-                $isValid = in_array($strukBooking->status_booking, ['Disetujui', 'Dikonfirmasi', 'Selesai']);
-                $statusText = $isValid ? 'DISETUJUI (VALID)' : 'MENUNGGU VERIFIKASI (PENDING)';
-                $statusBg   = $isValid ? '#d1fae5' : '#fef3c7';
-                $statusTextCol = $isValid ? '#059669' : '#d97706';
-            @endphp
-            <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white" id="kartuStruk">
-                <h6 class="fw-bold text-uppercase mb-0 text-dark" style="letter-spacing: 0.5px;">KHP VET CLINIC</h6>
-                <p class="text-muted small mb-3">Struk Antrean Digital</p>
-
-                <hr class="my-2" style="border-top: 2px dashed #cbd5e1; opacity: 1;">
-
-                <p class="text-uppercase fw-semibold text-secondary mt-3 mb-1" style="font-size: 11px; letter-spacing: 1px;">
-                    NOMOR ANTREAN
-                </p>
-                <div class="fw-bold my-1" id="strukNomor" style="font-size: 3.25rem; line-height: 1.1; color: #0284c7;">
-                    #{{ $strukBooking->no_antrean }}
-                </div>
-
-                <p class="small text-dark mt-2 mb-1">
-                    <strong>Pasien:</strong>
-                    <span id="strukPasien">{{ $strukBooking->nama_hewan }} ({{ $strukBooking->jenis_hewan }})</span>
-                </p>
-                <p class="text-muted mb-3" style="font-size: 12px;" id="strukInfo">
-                    {{ $strukBooking->dokter->nama_dokter ?? '-' }} &bull;
-                    {{ \Carbon\Carbon::parse($strukBooking->tanggal_booking)->format('d/m/Y') }}
-                </p>
-
-                <div>
-                    <span id="strukBadge" class="badge rounded-pill px-3 py-2 fw-bold"
-                          style="background-color: {{ $statusBg }}; color: {{ $statusTextCol }}; font-size: 11px; letter-spacing: 0.4px;">
-                        {{ $statusText }}
-                    </span>
-                </div>
-            </div>
-        @endif
-
-        {{-- TABEL DAFTAR BOOKING ANDA --}}
+    {{-- KANAN: Tabel Jadwal Booking Anda --}}
+    <div class="col-lg-7">
         <div class="card border-0 shadow-sm rounded-4 p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold mb-0">Jadwal Booking Anda</h5>
@@ -155,14 +113,11 @@
                             <th>Hewan</th>
                             <th>Dokter</th>
                             <th>Status</th>
-                            <th class="text-center">Struk</th>
+                            <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($bookings as $booking)
-                            @php
-                                $validRow = in_array($booking->status_booking, ['Disetujui', 'Dikonfirmasi', 'Selesai']);
-                            @endphp
                             <tr>
                                 <td>
                                     <span class="badge bg-dark rounded-pill px-2">#{{ $booking->no_antrean }}</span>
@@ -193,15 +148,18 @@
                                 </td>
                                 <td class="text-center">
                                     <button type="button"
-                                            class="btn btn-sm btn-outline-info rounded-3"
-                                            title="Tampilkan Struk"
-                                            onclick="tampilkanStruk(
+                                            class="btn btn-sm btn-dark rounded-3 px-2 py-1"
+                                            style="font-size: 12px;"
+                                            onclick="bukaModalStruk(
                                                 '#{{ $booking->no_antrean }}',
-                                                '{{ addslashes($booking->nama_hewan) }} ({{ addslashes($booking->jenis_hewan) }})',
-                                                '{{ addslashes($booking->dokter->nama_dokter ?? '-') }} • {{ \Carbon\Carbon::parse($booking->tanggal_booking)->format('d/m/Y') }}',
-                                                {{ $validRow ? 'true' : 'false' }}
+                                                '{{ addslashes(Auth::user()->nama ?? Auth::user()->name ?? 'Pasien KHP VET') }}',
+                                                '{{ addslashes($booking->nama_hewan) }}',
+                                                '{{ addslashes($booking->jenis_hewan) }}',
+                                                '{{ \Carbon\Carbon::parse($booking->tanggal_booking)->format('d-m-Y') }}',
+                                                '{{ addslashes($booking->dokter->nama_dokter ?? '-') }}',
+                                                '{{ $booking->status_booking }}'
                                             )">
-                                        <i class="bi bi-receipt"></i>
+                                        <i class="bi bi-receipt me-1"></i>Lihat Struk
                                     </button>
                                 </td>
                             </tr>
@@ -219,24 +177,95 @@
     </div>
 </div>
 
+{{-- POPUP MODAL STRUK ANTREAN DIGITAL PASIEN (Sesuai Gambar 4.4.12) --}}
+<div class="modal fade" id="modalStrukAntrean" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 370px;">
+        <div class="modal-content bg-white rounded-4 border-0 shadow-lg p-4 text-center">
+
+            {{-- Header Klinik --}}
+            <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+                <span class="rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 24px; height: 24px; background-color: #005f73; color: #fff; font-size: 12px;">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </span>
+                <h6 class="fw-bold mb-0 text-dark" style="letter-spacing: 0.5px;">KHP VET CLINIC</h6>
+            </div>
+            <p class="text-muted mb-3" style="font-size: 12px;">Struk Antrean Digital Pasien</p>
+
+            <hr class="my-2" style="border-top: 2px dashed #cbd5e1; opacity: 1;">
+
+            {{-- Kotak Highlight Nomor Antrean --}}
+            <div class="rounded-3 py-3 px-2 my-3 border" style="background: linear-gradient(135deg, #e0f7f6 0%, #cffafe 100%); border-color: #0a9396 !important;">
+                <p class="text-uppercase fw-bold mb-1" style="font-size: 11px; letter-spacing: 1px; color: #005f73;">
+                    NOMOR ANTREAN
+                </p>
+                <div class="fw-bold" id="modalNomorAntrean" style="font-size: 3rem; line-height: 1.05; color: #005f73;">
+                    #{{ $latestBooking->no_antrean ?? '1' }}
+                </div>
+            </div>
+
+            {{-- Detail Informasi Pasien --}}
+            <div class="border rounded-3 p-3 text-start bg-light mb-3" style="font-size: 13px;">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Pemilik:</span>
+                    <span class="fw-bold text-dark" id="modalPemilik">{{ Auth::user()->nama ?? Auth::user()->name ?? 'Pasien' }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Pasien:</span>
+                    <span class="fw-bold text-dark" id="modalPasien">{{ $latestBooking->nama_hewan ?? '-' }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Jenis:</span>
+                    <span class="fw-bold text-dark" id="modalJenis">{{ $latestBooking->jenis_hewan ?? '-' }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Tgl Periksa:</span>
+                    <span class="fw-bold text-dark" id="modalTanggal">{{ $latestBooking ? \Carbon\Carbon::parse($latestBooking->tanggal_booking)->format('d-m-Y') : '-' }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Dokter:</span>
+                    <span class="fw-bold text-dark" id="modalDokter">{{ $latestBooking->dokter->nama_dokter ?? '-' }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Status:</span>
+                    <span class="fw-bold text-warning-emphasis" id="modalStatus">{{ $latestBooking->status_booking ?? 'Pending' }}</span>
+                </div>
+            </div>
+
+            {{-- Catatan Instruksi Klinik --}}
+            <p class="text-danger fw-semibold mb-3" style="font-size: 11px; line-height: 1.4;">
+                *Silakan Screenshot struk ini &amp; tunjukkan kepada petugas pendaftaran klinik.
+            </p>
+
+            {{-- Tombol Tutup Struk --}}
+            <button type="button" class="btn btn-dark w-100 rounded-3 py-2 fw-semibold" data-bs-dismiss="modal">
+                Tutup Struk
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
-    function tampilkanStruk(nomor, pasien, info, isValid) {
-        document.getElementById('strukNomor').textContent  = nomor;
-        document.getElementById('strukPasien').textContent = pasien;
-        document.getElementById('strukInfo').textContent   = info;
+    function bukaModalStruk(nomor, pemilik, pasien, jenis, tanggal, dokter, status) {
+        document.getElementById('modalNomorAntrean').textContent = nomor;
+        document.getElementById('modalPemilik').textContent      = pemilik;
+        document.getElementById('modalPasien').textContent       = pasien;
+        document.getElementById('modalJenis').textContent        = jenis;
+        document.getElementById('modalTanggal').textContent      = tanggal;
+        document.getElementById('modalDokter').textContent       = dokter;
+        document.getElementById('modalStatus').textContent       = status;
 
-        const badge = document.getElementById('strukBadge');
-        if (isValid) {
-            badge.textContent = 'DISETUJUI (VALID)';
-            badge.style.backgroundColor = '#d1fae5';
-            badge.style.color = '#059669';
-        } else {
-            badge.textContent = 'MENUNGGU VERIFIKASI (PENDING)';
-            badge.style.backgroundColor = '#fef3c7';
-            badge.style.color = '#d97706';
-        }
-
-        document.getElementById('kartuStruk').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const modalEl = document.getElementById('modalStrukAntrean');
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.show();
     }
+
+    // Otomatis tampilkan popup struk setelah user baru saja mengirim form booking
+    @if(session('success') && $latestBooking)
+        document.addEventListener('DOMContentLoaded', function () {
+            const modalEl = document.getElementById('modalStrukAntrean');
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modal.show();
+        });
+    @endif
 </script>
 @endsection

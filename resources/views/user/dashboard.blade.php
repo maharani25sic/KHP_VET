@@ -8,9 +8,9 @@
         <h3 class="fw-bold mb-1 text-dark">Halo, Selamat Datang, {{ $user->nama_lengkap }}! 👋</h3>
         <p class="text-muted mb-0">Kelola data hewan kesayangan dan pantau jadwal antrean klinik Anda di sini.</p>
     </div>
-    <a href="#" class="btn text-white fw-semibold px-4 py-2 rounded-pill shadow-sm" style="background-color: #0a9396;">
-        + Booking Baru
-    </a>
+    <a href="{{ route('user.booking.index') }}" class="btn text-white rounded-pill px-4 py-2 fw-semibold shadow-sm" style="background-color: #0a9396;">
+    + Booking Baru
+</a>
 </div>
 
 {{-- Kartu Ringkasan (Desktop 2 Kolom) --}}
