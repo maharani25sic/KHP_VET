@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\HewanController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\RiwayatController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -22,4 +23,6 @@ Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
     Route::resource('/hewan', HewanController::class)->except(['create', 'show', 'edit']);
     Route::get('/booking', [BookingController::class, 'index'])->name('booking.index');
     Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
-});
+    Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat');
+    });
+

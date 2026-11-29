@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -6,11 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 class RekamMedis extends Model
 {
     protected $table      = 'rekam_medis';
-    protected $primaryKey = 'rekam_id';
+    protected $primaryKey = 'rm_id';
     protected $guarded    = [];
 
-    public function booking()
+    public function hewan()
     {
-        return $this->belongsTo(Booking::class, 'booking_id', 'booking_id');
+        return $this->belongsTo(Hewan::class, 'hewan_id', 'hewan_id');
     }
 }

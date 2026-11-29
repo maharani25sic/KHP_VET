@@ -38,12 +38,13 @@
                 <span>Booking</span>
             </a>
         </li>
-        <a href="#"
-            class="nav-link d-flex align-items-center gap-3 py-2 px-3 rounded-3 {{ request()->routeIs('user.riwayat') ? 'bg-white fw-bold shadow-sm' : 'text-white' }}"
-            style="{{ request()->routeIs('user.riwayat') ? 'color: #005f73;' : '' }}">
-            <i class="bi bi-file-earmark-text fs-5"></i>
-            <span>Riwayat</span>
-        </a>
+        <li>
+            <a href="{{ route('user.riwayat') }}"
+                class="nav-link d-flex align-items-center gap-3 py-2 px-3 rounded-3 {{ request()->routeIs('user.riwayat') ? 'bg-white fw-bold shadow-sm' : 'text-white' }}"
+                style="{{ request()->routeIs('user.riwayat') ? 'color: #005f73;' : '' }}">
+                <i class="bi bi-file-earmark-text fs-5"></i>
+                <span>Riwayat</span>
+            </a>
         </li>
     </ul>
 
