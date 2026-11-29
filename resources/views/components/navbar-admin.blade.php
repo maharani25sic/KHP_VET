@@ -11,7 +11,7 @@
         </span>
         <div>
             <span class="fs-5 fw-bold d-block lh-1">KHP VET</span>
-            <small class="text-white-50" style="font-size: 0.72rem; letter-spacing: 1px;">ADMIN PANEL</small>
+            <small class="text-white-50" style="font-size: 0.72rem; letter-spacing: 1px;">ADMIN</small>
         </div>
     </a>
     <hr class="border-light opacity-25">

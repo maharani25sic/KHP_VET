@@ -34,7 +34,7 @@ class AdminController extends Controller
             ->orderByDesc('total')
             ->get();
 
-        // Antrean hari ini (atau semua yang aktif/pending terbaru)
+        // Antrean hari ini
         $antreanHariIni = Booking::with(['hewan.user', 'dokter', 'pembayaranDp'])
             ->whereDate('tanggal_booking', today())
             ->orderBy('no_antrean')
@@ -49,12 +49,52 @@ class AdminController extends Controller
         ));
     }
 
-    // Placeholder sementara agar link sidebar tidak error sebelum tahap 2 dibuat
-    public function bookingIndex()
+    public function bookingIndex(Request $request)
     {
         $this->cekAdmin();
-        return back();
+
+        $filter = $request->query('status', 'semua');
+
+        $query = Booking::with(['user', 'hewan', 'dokter', 'pembayaranDp'])
+            ->orderByRaw("FIELD(status_booking, 'Pending', 'Disetujui', 'Selesai', 'Ditolak')")
+            ->orderByDesc('tanggal_booking')
+            ->orderBy('no_antrean');
+
+        if ($filter === 'pending') {
+            $query->where('status_booking', 'Pending');
+        }
+
+        $bookings = $query->paginate(10)->withQueryString();
+        $jumlahPending = Booking::where('status_booking', 'Pending')->count();
+
+        return view('admin.booking', compact('bookings', 'filter', 'jumlahPending'));
     }
+
+    public function verifikasiBooking(Request $request, $id)
+    {
+        $this->cekAdmin();
+
+        $request->validate([
+            'aksi' => 'required|in:Disetujui,Ditolak',
+        ]);
+
+        $booking = Booking::with('pembayaranDp')->findOrFail($id);
+        $booking->status_booking = $request->aksi;
+        $booking->save();
+
+        if ($booking->pembayaranDp) {
+            $booking->pembayaranDp->status_verifikasi = $request->aksi === 'Disetujui' ? 'Valid' : 'Tidak Valid';
+            $booking->pembayaranDp->save();
+        }
+
+        $pesan = $request->aksi === 'Disetujui'
+            ? "Booking #{$booking->no_antrean} disetujui! Struk antrean digital customer kini aktif."
+            : "Booking #{$booking->no_antrean} telah ditolak.";
+
+        return back()->with('success', $pesan);
+    }
+
+    // Placeholder sementara untuk tahap berikutnya
     public function pasienIndex()
     {
         $this->cekAdmin();

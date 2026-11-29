@@ -3,15 +3,9 @@
 @section('title', 'Dashboard Admin')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1" style="color: #005f73;">Selamat Datang, {{ Auth::user()->nama_lengkap }}! 👋</h2>
-            <p class="text-muted mb-0">Sistem pengelolaan informasi, verifikasi DP, dan antrean klinik KHP VET.</p>
-        </div>
-        <a href="{{ route('admin.booking.index') }}" class="btn text-white rounded-pill px-4 py-2 fw-semibold shadow-sm"
-            style="background-color: #0a9396;">
-            <i class="bi bi-patch-check me-1"></i> Cek Verifikasi DP
-        </a>
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1" style="color: #005f73;">Selamat Datang, Admin 👋</h2>
+        <p class="text-muted mb-0">Sistem pengelolaan informasi, verifikasi DP, dan antrean klinik KHP VET.</p>
     </div>
 
     {{-- 3 Kartu Statistik --}}
@@ -71,7 +65,7 @@
                     <i class="bi bi-pie-chart-fill me-2"></i>Visualisasi Jenis Hewan Terbanyak
                 </h6>
                 <div class="d-flex justify-content-center align-items-center my-auto" style="height: 240px;">
-                    @if($statistikHewan->isEmpty())
+                    @if ($statistikHewan->isEmpty())
                         <p class="text-muted small">Belum ada data hewan terdaftar.</p>
                     @else
                         <canvas id="chartJenisHewan"></canvas>
@@ -108,10 +102,12 @@
                                 <tr>
                                     <td class="fw-bold" style="color: #005f73;">#{{ $item->no_antrean ?? '-' }}</td>
                                     <td>{{ $item->hewan->user->nama_lengkap ?? '-' }}</td>
-                                    <td>{{ $item->hewan->nama_hewan ?? '-' }} <small class="text-muted">({{ $item->hewan->jenis_hewan ?? '-' }})</small></td>
-                                    <td class="small text-muted">{{ \Illuminate\Support\Str::limit($item->keluhan, 30) }}</td>
+                                    <td>{{ $item->hewan->nama_hewan ?? '-' }} <small
+                                            class="text-muted">({{ $item->hewan->jenis_hewan ?? '-' }})</small></td>
+                                    <td class="small text-muted">{{ \Illuminate\Support\Str::limit($item->keluhan, 30) }}
+                                    </td>
                                     <td>
-                                        @if($item->status_booking === 'Disetujui')
+                                        @if ($item->status_booking === 'Disetujui')
                                             <span class="badge bg-success rounded-pill">Disetujui</span>
                                         @elseif($item->status_booking === 'Ditolak')
                                             <span class="badge bg-danger rounded-pill">Ditolak</span>
@@ -122,7 +118,8 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">Belum ada antrean kunjungan untuk hari ini.</td>
+                                    <td colspan="5" class="text-center text-muted py-4">Belum ada antrean kunjungan untuk
+                                        hari ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -134,28 +131,30 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script>
-    const ctx = document.getElementById('chartJenisHewan');
-    if (ctx) {
-        new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: {!! json_encode($statistikHewan->pluck('jenis_hewan')) !!},
-                datasets: [{
-                    data: {!! json_encode($statistikHewan->pluck('total')) !!},
-                    backgroundColor: ['#005f73', '#0a9396', '#94d2bd', '#ee9b00', '#ca6702', '#ae2012'],
-                    borderWidth: 2
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom' }
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('chartJenisHewan');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: {!! json_encode($statistikHewan->pluck('jenis_hewan')) !!},
+                    datasets: [{
+                        data: {!! json_encode($statistikHewan->pluck('total')) !!},
+                        backgroundColor: ['#005f73', '#ee9b00', '#e76f51', '#2a9d8f', '#6c757d', '#9b5de5'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
                 }
-            }
-        });
-    }
-</script>
+            });
+        }
+    </script>
 @endpush

@@ -31,6 +31,7 @@ Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/booking', [AdminController::class, 'bookingIndex'])->name('booking.index');
+    Route::post('/booking/{id}/verifikasi', [AdminController::class, 'verifikasiBooking'])->name('booking.verifikasi');
     Route::get('/pasien', [AdminController::class, 'pasienIndex'])->name('pasien.index');
     Route::get('/dokter', [AdminController::class, 'dokterIndex'])->name('dokter.index');
     Route::get('/rekam-medis', [AdminController::class, 'rekamMedisIndex'])->name('rekam-medis.index');
