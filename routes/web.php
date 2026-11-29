@@ -7,6 +7,7 @@ use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\HewanController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\RiwayatController;
+use App\Http\Controllers\AdminController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -25,4 +26,13 @@ Route::middleware('auth')->prefix('user')->name('user.')->group(function () {
     Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
     Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat');
     });
+
+// Route Admin
+Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/booking', [AdminController::class, 'bookingIndex'])->name('booking.index');
+    Route::get('/pasien', [AdminController::class, 'pasienIndex'])->name('pasien.index');
+    Route::get('/dokter', [AdminController::class, 'dokterIndex'])->name('dokter.index');
+    Route::get('/rekam-medis', [AdminController::class, 'rekamMedisIndex'])->name('rekam-medis.index');
+});    
 
