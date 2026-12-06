@@ -194,17 +194,21 @@ class DatabaseSeeder extends Seeder
             $tanggalBooking = $faker->dateTimeBetween('-3 months', '+2 weeks')->format('Y-m-d');
 
             if ($i <= 55) {
-                $statusBooking = 'Selesai';
-                $statusDp = 'Terverifikasi';
+                $statusBooking  = 'Selesai';
+                $statusDp       = 'Terverifikasi';
+                $tanggalBooking = $faker->dateTimeBetween('2026-09-01', '2026-12-06')->format('Y-m-d');
             } elseif ($i <= 75) {
-                $statusBooking = 'Disetujui';
-                $statusDp = 'Terverifikasi';
+                $statusBooking  = 'Disetujui';
+                $statusDp       = 'Terverifikasi';
+                $tanggalBooking = $faker->dateTimeBetween('2026-12-08', '2027-02-28')->format('Y-m-d');
             } elseif ($i <= 90) {
-                $statusBooking = 'Pending';
-                $statusDp = 'Menunggu Verifikasi';
+                $statusBooking  = 'Pending';
+                $statusDp       = 'Menunggu Verifikasi';
+                $tanggalBooking = $faker->dateTimeBetween('2026-12-08', '2027-02-28')->format('Y-m-d');
             } else {
-                $statusBooking = 'Ditolak';
-                $statusDp = 'Ditolak';
+                $statusBooking  = 'Ditolak';
+                $statusDp       = 'Ditolak';
+                $tanggalBooking = $faker->dateTimeBetween('2026-12-08', '2027-02-28')->format('Y-m-d');
             }
 
             $bookingId = $insertSmart('booking', [
