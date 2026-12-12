@@ -3,87 +3,128 @@
 @section('title', 'Dashboard User')
 
 @section('content')
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-    <div>
-        <h3 class="fw-bold mb-1 text-dark">Halo, Selamat Datang, {{ $user->nama_lengkap }}! 👋</h3>
-        <p class="text-muted mb-0">Kelola data hewan kesayangan dan pantau jadwal antrean klinik Anda di sini.</p>
-    </div>
-    <a href="{{ route('user.booking.index') }}" class="btn text-white rounded-pill px-4 py-2 fw-semibold shadow-sm" style="background-color: #0a9396;">
-        + Booking Baru
-    </a>
-</div>
+{{-- 1. Hero Banner Sambutan (Senada dengan Landing Page) --}}
+<div class="rounded-4 p-4 p-lg-5 text-white shadow-sm mb-4 position-relative overflow-hidden"
+     style="background: linear-gradient(135deg, #066382 0%, #0a9396 100%);">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <span class="badge rounded-pill px-3 py-2 mb-3 fw-semibold"
+                  style="background-color: rgba(255,255,255,0.15); color: #38e4ff; letter-spacing: 0.5px;">
+                <i class="bi bi-stars me-1"></i> MEMBER KHP VET CLINIC
+            </span>
+            <h2 class="fw-bold mb-2">Halo, {{ $user->nama_lengkap }}! 👋</h2>
+            <p class="mb-4 text-white-50" style="max-width: 540px;">
+                Pantau tiket antrean pemeriksaan hewan kesayangan Anda secara real-time tanpa perlu menunggu lama di klinik.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('user.booking.index') }}"
+                   class="btn bg-white fw-bold rounded-pill px-4 py-2 shadow-sm d-inline-flex align-items-center gap-2"
+                   style="color: #066382;">
+                    <i class="bi bi-calendar-plus-fill"></i> Booking Pemeriksaan
+                </a>
+                <a href="{{ route('user.hewan.index') }}"
+                   class="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-heart-pulse"></i> Kelola Hewan Saya
+                </a>
+            </div>
+        </div>
 
-{{-- Kartu Ringkasan (Desktop 2 Kolom) --}}
-<div class="row g-4 mb-4">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm rounded-4 card-stat-blue h-100">
-            <div class="card-body p-4 d-flex justify-content-between align-items-center">
-                <div>
-                    <span class="text-uppercase text-muted small fw-bold">Hewan Terdaftar</span>
-                    <h2 class="fw-bold mb-0 mt-1 text-dark">{{ $totalHewan }} Ekor</h2>
+        {{-- Mini Stat Cards di Kanan Banner --}}
+        <div class="col-lg-4">
+            <div class="row g-3">
+                <div class="col-6 col-lg-12">
+                    <a href="{{ route('user.hewan.index') }}" class="text-decoration-none">
+                        <div class="rounded-4 p-3 d-flex align-items-center justify-content-between"
+                             style="background-color: rgba(4, 67, 88, 0.55); border: 1px solid rgba(56, 228, 255, 0.35);">
+                            <div>
+                                <div class="small text-white-50 fw-semibold">Hewan Terdaftar</div>
+                                <div class="fs-4 fw-bold text-white">{{ $totalHewan }} Ekor</div>
+                            </div>
+                            <span class="fs-2">🐾</span>
+                        </div>
+                    </a>
                 </div>
-                <div class="fs-1">🐶</div>
+                <div class="col-6 col-lg-12">
+                    <a href="{{ route('user.riwayat') }}" class="text-decoration-none">
+                        <div class="rounded-4 p-3 d-flex align-items-center justify-content-between"
+                             style="background-color: rgba(4, 67, 88, 0.55); border: 1px solid rgba(56, 228, 255, 0.35);">
+                            <div>
+                                <div class="small text-white-50 fw-semibold">Total Kunjungan</div>
+                                <div class="fs-4 fw-bold text-white">{{ $totalBooking }} Kali</div>
+                            </div>
+                            <span class="fs-2">🩺</span>
+                        </div>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm rounded-4 card-stat-green h-100">
-            <div class="card-body p-4 d-flex justify-content-between align-items-center">
-                <div>
-                    <span class="text-uppercase text-muted small fw-bold">Total Booking</span>
-                    <h2 class="fw-bold mb-0 mt-1 text-dark">{{ $totalBooking }} Kali</h2>
-                </div>
-                <div class="fs-1">📅</div>
-            </div>
-        </div>
-    </div>
 </div>
 
-{{-- Tabel Antrean Aktif --}}
-<div class="card border-0 shadow-sm rounded-4">
-    <div class="card-header bg-white border-0 pt-4 px-4 pb-2 d-flex justify-content-between align-items-center">
-        <h5 class="fw-bold mb-0">Antrean Aktif</h5>
-        <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-2">Real-time Klinik</span>
-    </div>
-    <div class="card-body p-4">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>No. Antrean</th>
-                        <th>Nama Hewan</th>
-                        <th>Jenis</th>
-                        <th>Dokter</th>
-                        <th>Tanggal</th>
-                        <th>Status</th>
-                        <th class="text-center">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($antreanAktif as $item)
-                        <tr>
-                            <td>
-                                @if($item->status_booking === 'Disetujui')
-                                    <span class="fw-bold text-primary">#{{ $item->no_antrean }}</span>
-                                @else
-                                    <span class="text-muted small fst-italic">Menunggu Validasi</span>
-                                @endif
-                            </td>
-                            <td class="fw-semibold">{{ $item->nama_hewan }}</td>
-                            <td>{{ $item->jenis_hewan }}</td>
-                            <td>{{ $item->dokter->nama_dokter ?? '-' }}</td>
-                            <td>{{ \Carbon\Carbon::parse($item->tanggal_booking)->format('d M Y') }}</td>
-                            <td>
-                                @if($item->status_booking === 'Disetujui')
-                                    <span class="badge bg-success px-3 py-2 rounded-pill">Disetujui</span>
-                                @else
-                                    <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">{{ $item->status_booking }}</span>
-                                @endif
-                            </td>
-                            <td class="text-center">
+{{-- 2. Konten Bawah 2 Kolom Seimbang (Kiri: Tiket Antrean, Kanan: Dokter & Info Klinik) --}}
+<div class="row g-4 align-items-start">
+    {{-- KOLOM KIRI: Daftar Tiket Antrean Aktif --}}
+    <div class="col-lg-7">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h5 class="fw-bold mb-0 text-dark">Tiket Antrean Anda</h5>
+                <small class="text-muted">Tunjukkan kartu antrean yang sudah disetujui saat tiba di klinik</small>
+            </div>
+            <span class="badge bg-info-subtle text-info-emphasis rounded-pill px-3 py-2 fw-semibold">
+                <i class="bi bi-broadcast me-1"></i> Real-time Klinik
+            </span>
+        </div>
+
+        <div class="d-flex flex-column gap-3">
+            @forelse($antreanAktif as $item)
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <div class="card-body p-0 d-flex flex-column flex-sm-row">
+                        {{-- Bagian Kiri: Kotak Nomor Antrean ala Tiket --}}
+                        <div class="p-4 d-flex flex-column justify-content-center align-items-center text-center"
+                             style="min-width: 145px; background: {{ $item->status_booking === 'Disetujui' ? 'linear-gradient(180deg, #e0f7f6 0%, #cffafe 100%)' : '#f8fafc' }}; border-right: 2px dashed #cbd5e1;">
+                            <span class="text-uppercase fw-bold text-muted" style="font-size: 11px; letter-spacing: 1px;">
+                                NO. ANTREAN
+                            </span>
+                            @if($item->status_booking === 'Disetujui')
+                                <div class="fw-bold my-1" style="font-size: 2.6rem; line-height: 1; color: #066382;">
+                                    #{{ $item->no_antrean }}
+                                </div>
+                                <span class="badge bg-success rounded-pill px-3 py-1 mt-1">Disetujui</span>
+                            @else
+                                <div class="my-2 text-warning">
+                                    <i class="bi bi-hourglass-split fs-2"></i>
+                                </div>
+                                <span class="badge bg-warning text-dark rounded-pill px-2 py-1">
+                                    {{ $item->status_booking }}
+                                </span>
+                            @endif
+                        </div>
+
+                        {{-- Bagian Kanan: Detail Pasien & Aksi --}}
+                        <div class="p-4 flex-grow-1 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h5 class="fw-bold text-dark mb-0">{{ $item->nama_hewan }}</h5>
+                                        <span class="badge bg-light text-secondary border mt-1">{{ $item->jenis_hewan }}</span>
+                                    </div>
+                                    <span class="text-muted small fw-semibold">
+                                        <i class="bi bi-calendar-event me-1 text-info"></i>
+                                        {{ \Carbon\Carbon::parse($item->tanggal_booking)->format('d M Y') }}
+                                    </span>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-2 text-muted small mt-3 pt-2 border-top">
+                                    <i class="bi bi-person-badge-fill" style="color: #0a9396;"></i>
+                                    <span>Dokter: <strong class="text-dark">{{ $item->dokter->nama_dokter ?? '-' }}</strong></span>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 pt-2 d-flex justify-content-end">
                                 @if($item->status_booking === 'Disetujui')
                                     <button type="button"
-                                            class="btn btn-sm btn-dark rounded-3 px-3 py-1 fw-semibold"
+                                            class="btn btn-sm text-white rounded-pill px-4 py-2 fw-semibold shadow-sm"
+                                            style="background-color: #066382;"
                                             onclick="bukaModalStruk(
                                                 '#{{ $item->no_antrean }}',
                                                 '{{ addslashes($user->nama_lengkap) }}',
@@ -92,24 +133,88 @@
                                                 '{{ \Carbon\Carbon::parse($item->tanggal_booking)->format('d-m-Y') }}',
                                                 '{{ addslashes($item->dokter->nama_dokter ?? '-') }}'
                                             )">
-                                        <i class="bi bi-receipt me-1"></i>Lihat Struk
+                                        <i class="bi bi-qr-code-scan me-1"></i> Lihat Struk Tiket
                                     </button>
                                 @else
-                                    <span class="badge bg-secondary-subtle text-secondary border px-2 py-1">
-                                        <i class="bi bi-lock-fill me-1"></i>Terkunci
+                                    <span class="text-muted small fst-italic">
+                                        <i class="bi bi-lock-fill me-1"></i> Struk aktif setelah dikonfirmasi admin
                                     </span>
                                 @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="text-center text-muted py-4">
-                                Belum ada antrean aktif saat ini. Klik <strong>+ Booking Baru</strong> untuk membuat jadwal!
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+                    <div class="fs-1 mb-2">🐶🐱</div>
+                    <h5 class="fw-bold text-dark mb-1">Belum Ada Jadwal Pemeriksaan Aktif</h5>
+                    <p class="text-muted mb-4 mx-auto" style="max-width: 400px;">
+                        Ingin konsultasi kesehatan atau vaksinasi hewan kesayangan Anda? Buat jadwal antrean online sekarang.
+                    </p>
+                    <div>
+                        <a href="{{ route('user.booking.index') }}"
+                           class="btn text-white rounded-pill px-4 py-2 fw-semibold shadow-sm"
+                           style="background-color: #066382;">
+                            <i class="bi bi-plus-circle me-1"></i> Buat Reservasi Sekarang
+                        </a>
+                    </div>
+                </div>
+            @endforelse
+        </div>
+    </div>
+
+    {{-- KOLOM KANAN: Dokter Praktik & Layanan Klinik --}}
+    <div class="col-lg-5">
+        <div class="mb-3">
+            <h5 class="fw-bold mb-0 text-dark">Dokter & Info Klinik</h5>
+            <small class="text-muted">Tim dokter hewan yang siap melayani sahabat Anda</small>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            {{-- Daftar 2 Dokter Klinik --}}
+            <div class="d-flex flex-column gap-3 mb-4">
+                <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
+                             style="width: 42px; height: 42px; background-color: #066382;">
+                            AP
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark small">drh. Andi Pratama</div>
+                            <div class="text-muted" style="font-size: 12px;">Dokter Hewan Umum & Vaksinasi</div>
+                        </div>
+                    </div>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1">Praktik</span>
+                </div>
+
+                <div class="d-flex align-items-center justify-content-between p-3 rounded-3 bg-light">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
+                             style="width: 42px; height: 42px; background-color: #0a9396;">
+                            SD
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark small">drh. Sinta Dewi</div>
+                            <div class="text-muted" style="font-size: 12px;">Pemeriksaan Medis & Grooming Sehat</div>
+                        </div>
+                    </div>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1">Praktik</span>
+                </div>
+            </div>
+
+            {{-- Info Jam & Kontak Darurat (Senada Landing Page) --}}
+            <div class="rounded-3 p-3 d-flex align-items-center justify-content-between"
+                 style="background-color: #e0f7f6; border: 1px solid #99e2e0;">
+                <div>
+                    <div class="fw-bold small" style="color: #066382;">
+                        <i class="bi bi-telephone-fill me-1"></i> Call Emergency 24/7
+                    </div>
+                    <div class="fw-bold text-dark">0812-3456-7890</div>
+                </div>
+                <span class="badge rounded-pill px-3 py-2 text-white" style="background-color: #066382;">
+                    08.00 – 21.00
+                </span>
+            </div>
         </div>
     </div>
 </div>

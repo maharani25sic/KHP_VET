@@ -1,6 +1,6 @@
 <nav class="navbar navbar-expand-lg navbar-dark py-3 sticky-top shadow-sm" style="background-color: #066382;">
     <div class="container">
-        {{-- Brand Logo (Senada dengan Landing Page) --}}
+        {{-- Brand Logo --}}
         <a class="navbar-brand fw-bold fs-4 d-flex align-items-center gap-2" href="{{ route('user.dashboard') }}">
             <span class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center"
                 style="width: 38px; height: 38px; color: #066382;">
@@ -52,23 +52,17 @@
                 </li>
             </ul>
 
-            {{-- Info Akun & Tombol Log Out di Kanan --}}
-            <div class="d-flex align-items-center gap-2">
-                <div class="d-flex align-items-center rounded-pill px-3 py-1"
-                    style="background-color: #044358; border: 1px solid #00b4d8;">
-                    <span class="text-white small fw-semibold pe-2 d-inline-flex align-items-center gap-1">
-                        <i class="bi bi-person-circle" style="color: #38e4ff;"></i>
-                        {{ Auth::user()->nama ?? Auth::user()->name ?? 'Customer' }}
-                    </span>
-                    <span class="text-info">|</span>
-                    <form action="{{ route('logout') }}" method="POST" class="d-inline m-0">
-                        @csrf
-                        <button type="submit"
-                            class="btn btn-link text-warning text-decoration-none small fw-semibold ps-2 pe-0 py-0 d-inline-flex align-items-center gap-1">
-                            <i class="bi bi-box-arrow-right"></i> Log Out
-                        </button>
-                    </form>
-                </div>
+            {{-- Tombol Log Out Saja di Kanan --}}
+            <div class="d-flex align-items-center">
+                <form action="{{ route('logout') }}" method="POST" class="m-0">
+                    @csrf
+                    <button type="submit"
+                        class="btn rounded-pill px-4 py-1 text-warning fw-semibold small d-inline-flex align-items-center gap-2"
+                        style="background-color: #044358; border: 1px solid #00b4d8;">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Log Out</span>
+                    </button>
+                </form>
             </div>
         </div>
     </div>
