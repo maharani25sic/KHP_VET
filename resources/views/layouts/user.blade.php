@@ -14,22 +14,20 @@
 </head>
 <body>
 
-    <div class="d-flex">
-        {{-- Sidebar Kiri (Blade Component) --}}
-        <x-navbar-user />
+    {{-- Top Navbar Customer (Blade Component) --}}
+    <x-navbar-user />
 
-        {{-- Area Konten Utama di Kanan --}}
-        <main class="flex-grow-1 p-4 p-lg-5" style="min-height: 100vh;">
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
+    {{-- Area Konten Utama --}}
+    <main class="container py-4 py-lg-5" style="min-height: calc(100vh - 80px);">
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        @endif
 
-            @yield('content')
-        </main>
-    </div>
+        @yield('content')
+    </main>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
