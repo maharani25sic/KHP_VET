@@ -9,25 +9,30 @@
             <p class="text-muted mb-0">Direktori seluruh pasien hewan terdaftar beserta data pemiliknya.</p>
         </div>
 
-        {{-- Form Pencarian & Filter Jenis Hewan --}}
-        <form action="{{ route('admin.pasien.index') }}" method="GET" class="d-flex flex-wrap gap-2">
-            <select name="jenis" class="form-select rounded-pill px-3 shadow-sm border-0" style="width: auto;" onchange="this.form.submit()">
+        {{-- Filter Jenis Hewan & Kolom Pencarian --}}
+        <form action="{{ route('admin.pasien.index') }}" method="GET" class="d-flex flex-wrap align-items-center gap-2">
+            <select name="jenis" onchange="this.form.submit()"
+                class="form-select form-select-sm shadow-sm rounded-pill border-0 px-3"
+                style="min-width: 170px; cursor: pointer;">
                 <option value="semua" {{ $jenis === 'semua' ? 'selected' : '' }}>Semua Jenis Hewan</option>
                 @foreach($daftarJenis as $j)
                     <option value="{{ $j }}" {{ $jenis === $j ? 'selected' : '' }}>{{ $j }}</option>
                 @endforeach
             </select>
 
-            <div class="input-group shadow-sm rounded-pill overflow-hidden bg-white" style="width: 270px;">
+            <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden bg-white" style="min-width: 240px;">
                 <input type="text" name="search" value="{{ $search }}" class="form-control border-0 ps-3"
                     placeholder="Cari hewan / pemilik / HP...">
-                <button class="btn border-0 text-white px-3" type="submit" style="background-color: #005f73;">
+                <button class="btn text-white px-3" type="submit" style="background-color: #005f73;">
                     <i class="bi bi-search"></i>
                 </button>
             </div>
 
             @if($search || $jenis !== 'semua')
-                <a href="{{ route('admin.pasien.index') }}" class="btn btn-light rounded-pill px-3 shadow-sm">Reset</a>
+                <a href="{{ route('admin.pasien.index') }}"
+                    class="btn btn-sm btn-outline-secondary rounded-pill px-2 d-flex align-items-center" title="Reset filter">
+                    <i class="bi bi-x-lg"></i>
+                </a>
             @endif
         </form>
     </div>
