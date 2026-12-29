@@ -54,6 +54,8 @@ class AdminController extends Controller
         $this->cekAdmin();
 
         $filter = $request->query('status', 'semua');
+        $search = $request->query('search');
+        $jenis = $request->query('jenis', 'semua');
 
         $query = Booking::with(['user', 'hewan', 'dokter', 'pembayaranDp'])
             ->orderByRaw("FIELD(status_booking, 'Pending', 'Disetujui', 'Selesai', 'Ditolak')")
@@ -64,10 +66,33 @@ class AdminController extends Controller
             $query->where('status_booking', 'Pending');
         }
 
-        $bookings = $query->paginate(10)->withQueryString();
-        $jumlahPending = Booking::where('status_booking', 'Pending')->count();
+        if ($jenis !== 'semua') {
+            $query->whereHas('hewan', function ($h) use ($jenis) {
+                $h->where('jenis_hewan', $jenis);
+            });
+        }
 
-        return view('admin.booking', compact('bookings', 'filter', 'jumlahPending'));
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('keluhan', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($u) use ($search) {
+                        $u->where('nama_lengkap', 'like', "%{$search}%")
+                            ->orWhere('no_hp', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('hewan', function ($h) use ($search) {
+                        $h->where('nama_hewan', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('dokter', function ($d) use ($search) {
+                        $d->where('nama_dokter', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $bookings = $query->paginate(5)->withQueryString();
+        $jumlahPending = Booking::where('status_booking', 'Pending')->count();
+        $daftarJenis = Hewan::select('jenis_hewan')->distinct()->pluck('jenis_hewan');
+
+        return view('admin.booking', compact('bookings', 'filter', 'search', 'jenis', 'daftarJenis', 'jumlahPending'));
     }
 
     public function verifikasiBooking(Request $request, $id)
@@ -120,7 +145,7 @@ class AdminController extends Controller
             $query->where('jenis_hewan', $jenis);
         }
 
-        $hewans = $query->paginate(10)->withQueryString();
+        $hewans = $query->paginate(5)->withQueryString();
         $daftarJenis = Hewan::select('jenis_hewan')->distinct()->pluck('jenis_hewan');
 
         return view('admin.pasien', compact('hewans', 'search', 'jenis', 'daftarJenis'));
@@ -203,20 +228,50 @@ class AdminController extends Controller
         $this->cekAdmin();
 
         $search = $request->query('search');
+        $jenis = $request->query('jenis', 'semua');
+        $tab = $request->query('tab', 'antrean');
 
-        // 1. Daftar pasien dengan booking 'Disetujui' yang siap diperiksa
-        $antreanPeriksa = Booking::with(['hewan.user', 'dokter'])
+        // 1. Daftar pasien dengan booking 'Disetujui' yang siap diperiksa (paginate 5)
+        $antreanQuery = Booking::with(['hewan.user', 'dokter'])
             ->where('status_booking', 'Disetujui')
             ->orderBy('tanggal_booking')
-            ->orderBy('no_antrean')
-            ->get();
+            ->orderBy('no_antrean');
 
-        // 2. Riwayat rekam medis yang sudah tersimpan
+        if ($jenis !== 'semua') {
+            $antreanQuery->whereHas('hewan', function ($h) use ($jenis) {
+                $h->where('jenis_hewan', $jenis);
+            });
+        }
+
+        if ($search && $tab === 'antrean') {
+            $antreanQuery->where(function ($q) use ($search) {
+                $q->where('keluhan', 'like', "%{$search}%")
+                    ->orWhereHas('hewan', function ($h) use ($search) {
+                        $h->where('nama_hewan', 'like', "%{$search}%")
+                            ->orWhereHas('user', function ($u) use ($search) {
+                                $u->where('nama_lengkap', 'like', "%{$search}%");
+                            });
+                    })
+                    ->orWhereHas('dokter', function ($d) use ($search) {
+                        $d->where('nama_dokter', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $antreanPeriksa = $antreanQuery->paginate(5, ['*'], 'antrean_page')->withQueryString();
+
+        // 2. Riwayat rekam medis yang sudah tersimpan (paginate 5)
         $query = RekamMedis::with(['hewan.user'])
             ->orderByDesc('tanggal_periksa')
             ->orderByDesc('rm_id');
 
-        if ($search) {
+        if ($jenis !== 'semua') {
+            $query->whereHas('hewan', function ($h) use ($jenis) {
+                $h->where('jenis_hewan', $jenis);
+            });
+        }
+
+        if ($search && $tab === 'arsip') {
             $query->where(function ($q) use ($search) {
                 $q->where('diagnosa', 'like', "%{$search}%")
                     ->orWhere('terapi_obat', 'like', "%{$search}%")
@@ -229,14 +284,18 @@ class AdminController extends Controller
             });
         }
 
-        $rekamMedisList = $query->paginate(10)->withQueryString();
+        $rekamMedisList = $query->paginate(5, ['*'], 'rm_page')->withQueryString();
         $semuaHewan = Hewan::with('user')->orderBy('nama_hewan')->get();
+        $daftarJenis = Hewan::select('jenis_hewan')->distinct()->pluck('jenis_hewan');
 
         return view('admin.rekam-medis', compact(
             'antreanPeriksa',
             'rekamMedisList',
             'semuaHewan',
-            'search'
+            'daftarJenis',
+            'search',
+            'jenis',
+            'tab'
         ));
     }
 
