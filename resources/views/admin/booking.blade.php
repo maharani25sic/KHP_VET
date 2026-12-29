@@ -9,21 +9,52 @@
             <p class="text-muted mb-0">Periksa bukti transfer QRIS Rp 20.000 dan validasi antrean pasien.</p>
         </div>
 
-        {{-- Filter Cepat --}}
-        <div class="btn-group shadow-sm rounded-pill bg-white p-1">
-            <a href="{{ route('admin.booking.index', ['status' => 'semua']) }}"
-                class="btn btn-sm rounded-pill px-3 fw-semibold {{ $filter === 'semua' ? 'text-white' : 'text-muted' }}"
-                style="{{ $filter === 'semua' ? 'background-color: #005f73;' : '' }}">
-                Semua Booking
-            </a>
-            <a href="{{ route('admin.booking.index', ['status' => 'pending']) }}"
-                class="btn btn-sm rounded-pill px-3 fw-semibold {{ $filter === 'pending' ? 'text-white' : 'text-muted' }}"
-                style="{{ $filter === 'pending' ? 'background-color: #ee9b00;' : '' }}">
-                Perlu Verifikasi
-                @if($jumlahPending > 0)
-                    <span class="badge bg-danger rounded-pill ms-1">{{ $jumlahPending }}</span>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            {{-- Filter Cepat Status --}}
+            <div class="btn-group shadow-sm rounded-pill bg-white p-1">
+                <a href="{{ route('admin.booking.index', ['status' => 'semua', 'jenis' => $jenis, 'search' => $search]) }}"
+                    class="btn btn-sm rounded-pill px-3 fw-semibold {{ $filter === 'semua' ? 'text-white' : 'text-muted' }}"
+                    style="{{ $filter === 'semua' ? 'background-color: #005f73;' : '' }}">
+                    Semua Booking
+                </a>
+                <a href="{{ route('admin.booking.index', ['status' => 'pending', 'jenis' => $jenis, 'search' => $search]) }}"
+                    class="btn btn-sm rounded-pill px-3 fw-semibold {{ $filter === 'pending' ? 'text-white' : 'text-muted' }}"
+                    style="{{ $filter === 'pending' ? 'background-color: #ee9b00;' : '' }}">
+                    Perlu Verifikasi
+                    @if($jumlahPending > 0)
+                        <span class="badge bg-danger rounded-pill ms-1">{{ $jumlahPending }}</span>
+                    @endif
+                </a>
+            </div>
+
+            {{-- Filter Jenis Hewan & Kolom Pencarian --}}
+            <form action="{{ route('admin.booking.index') }}" method="GET" class="d-flex flex-wrap align-items-center gap-2">
+                <input type="hidden" name="status" value="{{ $filter }}">
+
+                <select name="jenis" onchange="this.form.submit()"
+                    class="form-select form-select-sm shadow-sm rounded-pill border-0 px-3"
+                    style="min-width: 170px; cursor: pointer;">
+                    <option value="semua" {{ $jenis === 'semua' ? 'selected' : '' }}>Semua Jenis Hewan</option>
+                    @foreach($daftarJenis as $j)
+                        <option value="{{ $j }}" {{ $jenis === $j ? 'selected' : '' }}>{{ $j }}</option>
+                    @endforeach
+                </select>
+
+                <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden bg-white" style="min-width: 220px;">
+                    <input type="text" name="search" value="{{ $search }}" class="form-control border-0 ps-3"
+                        placeholder="Cari pemilik / hewan / HP...">
+                    <button class="btn text-white px-3" type="submit" style="background-color: #005f73;">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+
+                @if($search || $jenis !== 'semua')
+                    <a href="{{ route('admin.booking.index', ['status' => $filter]) }}"
+                        class="btn btn-sm btn-outline-secondary rounded-pill px-2 d-flex align-items-center" title="Reset filter">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
                 @endif
-            </a>
+            </form>
         </div>
     </div>
 
@@ -145,7 +176,7 @@
                         </div>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-5">Belum ada data booking yang masuk.</td>
+                            <td colspan="7" class="text-center text-muted py-5">Belum ada data booking yang sesuai.</td>
                         </tr>
                     @endforelse
                 </tbody>
